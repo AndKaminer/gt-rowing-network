@@ -54,6 +54,12 @@ frontend-fix:
     cd frontend && pnpm lint --fix
     cd frontend && pnpm format
 
+# ---------------------------------------------------------------- PR standards
+
+# Added non-test lines vs BASE (limit < 1000, target < 500); CI runs this on every PR
+pr-size base="origin/main":
+    uv run --no-project python scripts/pr_size.py {{base}}
+
 # ---------------------------------------------------------------- security
 
 audit:

@@ -50,13 +50,13 @@ known-first-party = ["gtrn"]
 python_version = "3.13"
 strict = true
 warn_unreachable = true
-files = ["backend/src", "backend/tests"]
+files = ["backend/src", "backend/tests", "scripts"]
 mypy_path = "backend/src"
 explicit_package_bases = true
 
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
-testpaths = ["backend/tests"]
+testpaths = ["backend/tests", "scripts/tests"]
 addopts = ["--strict-markers", "--strict-config", "-ra"]
 xfail_strict = true
 filterwarnings = ["error"]
