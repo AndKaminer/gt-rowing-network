@@ -1,0 +1,8 @@
+# Single source of truth for tool versions, used locally and in CI (jdx/mise-action).
+# Install mise (https://mise.jdx.dev), then run `mise install` in the repo root.
+[tools]
+python = "3.13.18"
+node = "24.24.0"
+uv = "0.14.0"
+pnpm = "10.34.10"
+just = "1.59.0"

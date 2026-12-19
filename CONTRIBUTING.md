@@ -1,0 +1,43 @@
+# Contributing
+
+## Setup
+
+1. Install [mise](https://mise.jdx.dev). It pins Python, Node, uv, pnpm and just (`mise.toml`).
+2. In the repo root:
+   ```sh
+   mise install
+   just setup      # Python + frontend deps, pre-commit hooks
+   just check      # everything CI runs
+   ```
+
+Run `just` with no arguments to list all tasks.
+
+## Workflow
+
+- `main` is protected. All changes land through a pull request with green CI (`ci-ok` and `pr-title` checks).
+- Branch from `main`; name branches `<type>/<short-description>`, e.g. `feat/invite-links`.
+- PRs are **squash-merged**, and the **PR title becomes the commit message**, so it must follow
+  [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`.
+  - Types: `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `build`, `ci`, `chore`, `revert`.
+  - Optional scopes: `api`, `web`, `infra`, `db`, `auth`, `deps`, `docs`, `ci`.
+  - Subject starts lowercase: `feat(api): add invite link redemption`.
+- Commits inside a PR can be messy; only the title matters.
+
+## Standards enforced in CI
+
+| Area | Checks |
+|---|---|
+| Backend | `ruff check`, `ruff format --check`, `mypy --strict`, `pytest` with coverage |
+| Frontend | `eslint` (strict type-checked, zero warnings), `prettier --check`, `tsc`, `vitest`, production build |
+| Security | `pip-audit`, `pnpm audit --prod` (also weekly), gitleaks, Dependabot |
+| Repo | pre-commit hygiene hooks, `actionlint` for workflows |
+
+Fix most lint and format issues automatically with `just backend-fix` / `just frontend-fix`.
+
+## Design changes
+
+Architecture lives in [`docs/design.md`](docs/design.md). Changes to behaviour or architecture update it (and its decision log) in the same PR. Larger standalone decisions can get an ADR in [`docs/adr/`](docs/adr/).
+
+## Repository settings
+
+The `main` branch ruleset is kept as code in [`.github/rulesets/main.json`](.github/rulesets/main.json). It and the other repo settings are applied by hand in the GitHub UI, following [`docs/runbooks/github-repo-settings.md`](docs/runbooks/github-repo-settings.md).

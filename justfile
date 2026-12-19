@@ -1,0 +1,62 @@
+# Task runner. CI calls these same recipes, so `just check` locally == CI.
+# Run `just` with no arguments to list recipes.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+default:
+    @just --list
+
+# Install all dependencies (Python workspace + frontend) and git hooks
+setup:
+    uv sync --all-packages --locked
+    cd frontend && pnpm install --frozen-lockfile
+    uv run pre-commit install
+
+# Run every check CI runs
+check: backend-lint backend-test frontend-lint frontend-test frontend-build audit
+
+# ---------------------------------------------------------------- backend
+
+# Run the API locally with reload on :8000
+backend-dev:
+    uv run uvicorn gtrn.api.app:app --reload --port 8000
+
+backend-lint:
+    uv run ruff check .
+    uv run ruff format --check .
+    uv run mypy
+
+backend-test *args:
+    uv run pytest --cov --cov-report=term-missing {{args}}
+
+# Auto-fix lint and formatting
+backend-fix:
+    uv run ruff check --fix .
+    uv run ruff format .
+
+# ---------------------------------------------------------------- frontend
+
+frontend-dev:
+    cd frontend && pnpm dev
+
+frontend-lint:
+    cd frontend && pnpm lint
+    cd frontend && pnpm format:check
+    cd frontend && pnpm typecheck
+
+frontend-test:
+    cd frontend && pnpm test
+
+frontend-build:
+    cd frontend && pnpm build
+
+frontend-fix:
+    cd frontend && pnpm lint --fix
+    cd frontend && pnpm format
+
+# ---------------------------------------------------------------- security
+
+audit:
+    uv export --all-packages --no-dev --no-emit-workspace --frozen --quiet \
+        | uv run pip-audit --strict --disable-pip -r /dev/stdin
+    cd frontend && pnpm audit --prod --audit-level high
