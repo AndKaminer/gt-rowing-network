@@ -23,6 +23,13 @@ Run `just` with no arguments to list all tasks.
   - Subject starts lowercase: `feat(api): add invite link redemption`.
 - Commits inside a PR can be messy; only the title matters.
 
+### PR size
+
+- A PR **must add fewer than 1,000 lines of non-test code**. CI fails the `PR size` job (and so `ci-ok`) at 1,000 or more.
+- **Aim for fewer than 500.** CI posts a warning above that, but doesn't fail.
+- Only *added* lines count. Tests, docs (`docs/`, `*.md`), lockfiles and generated code don't count; the exact rules are in [`scripts/pr_size.py`](scripts/pr_size.py).
+- Check before pushing with `just pr-size`. A PR that's too big gets split, e.g. models and migrations first, then the API, then the UI.
+
 ## Standards enforced in CI
 
 | Area | Checks |
@@ -30,7 +37,7 @@ Run `just` with no arguments to list all tasks.
 | Backend | `ruff check`, `ruff format --check`, `mypy --strict`, `pytest` with coverage |
 | Frontend | `eslint` (strict type-checked, zero warnings), `prettier --check`, `tsc`, `vitest`, production build |
 | Security | `pip-audit`, `pnpm audit --prod` (also weekly), gitleaks, Dependabot |
-| Repo | pre-commit hygiene hooks, `actionlint` for workflows |
+| Repo | pre-commit hygiene hooks, `actionlint` for workflows, PR size (< 1,000 added non-test lines) |
 
 Fix most lint and format issues automatically with `just backend-fix` / `just frontend-fix`.
 

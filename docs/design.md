@@ -410,6 +410,7 @@ docs/        Design doc, ADRs, runbooks
 - Jobs are path-filtered, so a frontend-only PR skips backend jobs. A single always-running `ci-ok` job aggregates the results and is the required check, because a skipped required check would block merging.
 - `main` is protected by a repository ruleset kept in the repo (`.github/rulesets/main.json`): PRs required, `ci-ok` and `pr-title` checks required, squash-merge only, linear history, no force pushes. Required review is added once there's more than one developer.
 - PR titles must follow Conventional Commits (checked in CI), because the squash commit takes the PR title.
+- **PR size:** a PR must add fewer than 1,000 lines of non-test code (CI fails otherwise); the target is fewer than 500 (CI warns). Tests, docs, lockfiles, and generated code don't count.
 
 ### 11.4 CD
 - **Deploy steps.** The CDK app is split so that the schema changes before any code that uses it goes live:
@@ -507,3 +508,4 @@ docs/        Design doc, ADRs, runbooks
 | 34 | AWS region `us-east-1` | CloudFront's ACM certificate must be there anyway; Cognito and SES fully available; no stacks spanning regions | 2026-12-18 |
 | 35 | Toolchain: uv workspace, pnpm, mise for version pinning, just as task runner | Fast and reproducible; one pinned toolchain shared by local and CI | 2026-12-18 |
 | 36 | Squash-merge only, Conventional Commit PR titles, `main` ruleset kept as code | Readable linear history; branch protection is reviewable and reproducible | 2026-12-18 |
+| 37 | PRs add fewer than 1,000 lines of non-test code (target < 500), enforced in CI | Small PRs are easier to review and safer to deploy; tests are excluded so the limit never discourages testing | 2026-12-18 |
