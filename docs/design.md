@@ -31,7 +31,7 @@ A private, invite-only network for the Georgia Tech rowing community (current an
 |---|---|
 | Total users (max) | ~10,000 |
 | Concurrent users (peak) | ~200 |
-| Cloud provider | AWS |
+| Cloud provider | AWS, `us-east-1` |
 
 - **Team:** solo developer for now; the codebase and CI should be ready for a larger team.
 - **Budget:** cheap; target is low tens of dollars per month at expected load.
@@ -344,7 +344,7 @@ Personal information: name, email, affiliation, employer, city, LinkedIn, photo,
   - API Gateway throttling (account and route level).
   - App-level limits: e.g. ≤ 10 interests per seeker per day, ≤ 5 active invite links per member.
 - **Least privilege:** each Lambda gets its own IAM role with only the permissions it needs. No long-lived AWS keys anywhere: CI uses GitHub OIDC, and humans use IAM Identity Center.
-- **Dependencies:** Dependabot, plus `pip-audit` / `npm audit` in CI.
+- **Dependencies:** Dependabot, plus `pip-audit` / `pnpm audit` in CI.
 
 ### 10.4 Operator access
 Anyone who controls the AWS account can, in principle, reach the stored data. We can't prevent that technically, so the goal is to make operator access **deliberate, rare, and logged**:
@@ -393,8 +393,9 @@ backend/     FastAPI app, SQLAlchemy models, Alembic migrations, tests
 frontend/    React + Vite app, generated API client, tests
 infra/       Python CDK app (stacks: network, data, auth, migrate, app, web, monitoring)
 docs/        Design doc, ADRs, runbooks
-.github/     CI/CD workflows
+.github/     CI/CD workflows, PR template, Dependabot, branch ruleset
 ```
+- **Toolchain:** `mise.toml` pins Python, Node, uv, pnpm, and just, locally and in CI. Python is a **uv workspace** (one lockfile; `backend` now, `infra` later); the frontend uses **pnpm**. A root `justfile` holds every task, and CI calls the same recipes, so `just check` locally matches CI.
 
 ### 11.3 CI (GitHub Actions, on every PR)
 - **Backend:**
@@ -404,9 +405,11 @@ docs/        Design doc, ADRs, runbooks
 - **Frontend:** `eslint`, `prettier --check`, `tsc`, `vitest`, production build.
 - **Contract:** regenerate the TypeScript client from the OpenAPI schema and fail if it differs from what's committed.
 - **Infrastructure:** `cdk synth` with **cdk-nag** security checks.
-- **Security:** `pip-audit`, `npm audit`.
+- **Security:** `pip-audit`, `pnpm audit` (also on a weekly schedule), gitleaks, and pinned (by commit SHA) third-party actions.
 - **Authorization tests:** a dedicated test suite asserts that seeker data (profiles, resume URLs, interest lists) is never returned to non-owners, including admins.
-- `main` is protected: PRs require green CI. Required review is added once there's more than one developer.
+- Jobs are path-filtered, so a frontend-only PR skips backend jobs. A single always-running `ci-ok` job aggregates the results and is the required check, because a skipped required check would block merging.
+- `main` is protected by a repository ruleset kept in the repo (`.github/rulesets/main.json`): PRs required, `ci-ok` and `pr-title` checks required, squash-merge only, linear history, no force pushes. Required review is added once there's more than one developer.
+- PR titles must follow Conventional Commits (checked in CI), because the squash commit takes the PR title.
 
 ### 11.4 CD
 - **Deploy steps.** The CDK app is split so that the schema changes before any code that uses it goes live:
@@ -501,3 +504,6 @@ docs/        Design doc, ADRs, runbooks
 | 31 | Deploys run in two phases (network, data, and migrations first; then auth with its triggers, app, monitoring, and web); rollbacks skip migrations | The schema always changes before code that uses it; old code can't run a migration against a newer database | 2026-12-18 |
 | 32 | The directory and profile pages show only active members | A deactivated bad actor shouldn't stay visible or contactable; consistent with hiding their opportunities | 2026-12-18 |
 | 33 | Break-glass DB access goes through an EC2 Instance Connect Endpoint, which only the break-glass role can use | Gives the break-glass procedure a real path to the isolated database with no bastion, NAT, or extra endpoints to pay for; every tunnel is logged in CloudTrail | 2026-12-18 |
+| 34 | AWS region `us-east-1` | CloudFront's ACM certificate must be there anyway; Cognito and SES fully available; no stacks spanning regions | 2026-12-18 |
+| 35 | Toolchain: uv workspace, pnpm, mise for version pinning, just as task runner | Fast and reproducible; one pinned toolchain shared by local and CI | 2026-12-18 |
+| 36 | Squash-merge only, Conventional Commit PR titles, `main` ruleset kept as code | Readable linear history; branch protection is reviewable and reproducible | 2026-12-18 |

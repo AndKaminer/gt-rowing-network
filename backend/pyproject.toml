@@ -1,0 +1,18 @@
+[project]
+name = "gtrn"
+version = "0.0.0"
+description = "GT Rowing Network backend: FastAPI app and Lambda handlers"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi>=0.120",
+]
+
+[dependency-groups]
+dev = [
+    # required by fastapi.testclient
+    "httpx2>=2.18.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
