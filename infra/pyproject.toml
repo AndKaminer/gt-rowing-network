@@ -1,0 +1,14 @@
+[project]
+name = "gtrn-infra"
+version = "0.0.0"
+description = "GT Rowing Network infrastructure: AWS CDK app"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "aws-cdk-lib>=2.279.0",
+    "cdk-nag>=3.1.0",
+    "constructs>=10.8.1",
+]
+
+# A CDK app is run, not installed, so there is nothing to build.
+[tool.uv]
+package = false
