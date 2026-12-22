@@ -1,7 +1,6 @@
-# Virtual uv workspace root: not a package itself. Members are added as they appear
-# (infra/ joins when the CDK app is scaffolded).
+# Virtual uv workspace root: not a package itself.
 [tool.uv.workspace]
-members = ["backend"]
+members = ["backend", "infra"]
 
 [tool.uv]
 required-version = ">=0.14.0"
