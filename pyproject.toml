@@ -59,7 +59,11 @@ explicit_package_bases = true
 testpaths = ["backend/tests", "scripts/tests"]
 addopts = ["--strict-markers", "--strict-config", "-ra"]
 xfail_strict = true
-filterwarnings = ["error"]
+filterwarnings = [
+    "error",
+    # Mangum calls asyncio.get_event_loop() at import; deprecated but supported on 3.13.
+    "ignore:There is no current event loop:DeprecationWarning",
+]
 
 [tool.coverage.run]
 source = ["gtrn"]
