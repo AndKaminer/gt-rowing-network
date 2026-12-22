@@ -30,6 +30,14 @@ Run `just` with no arguments to list all tasks.
 - Only *added* lines count. Tests, docs (`docs/`, `*.md`), lockfiles and generated code don't count; the exact rules are in [`scripts/pr_size.py`](scripts/pr_size.py).
 - Check before pushing with `just pr-size`. A PR that's too big gets split, e.g. models and migrations first, then the API, then the UI.
 
+### Dependency changes
+
+- **Every dependency change gets its own PR**: adding, updating or removing one is never mixed with features, fixes or refactors. Since PRs are squash-merged, each one is also its own commit on `main`, so it's easy to review and revert.
+- This covers Python and npm packages (including lockfile-only changes), tools in `mise.toml`, GitHub Actions and pre-commit hooks.
+- When a feature needs a new dependency, merge the PR that adds it first, then use it in the feature PR. When removing one, merge the PR that stops using it first.
+- The only other changes allowed in the PR are those needed to keep CI passing with the dependency change, e.g. adapting to a breaking API change.
+- Title them `chore(deps): ...`, as Dependabot does.
+
 ## Standards enforced in CI
 
 | Area | Checks |
