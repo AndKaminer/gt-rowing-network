@@ -4,7 +4,7 @@ FastAPI app, Lambda handlers, SQLAlchemy models and Alembic migrations (design d
 
 ```
 src/gtrn/
-  api/        FastAPI app
+  api/        FastAPI app; `lambda_handler.handler` is the Lambda entry point
 tests/
 ```
 
