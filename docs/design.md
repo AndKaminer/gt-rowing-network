@@ -165,7 +165,7 @@ flowchart LR
 | Component | Choice | Notes |
 |---|---|---|
 | Frontend | React + TypeScript (Vite), static SPA | Hosted on S3 behind CloudFront. Typed API client generated from the backend's OpenAPI schema. |
-| API | Python 3.13, FastAPI, as a single Lambda ("Lambdalith") | Uses an ASGI-to-Lambda adapter (e.g. Mangum). Runs locally with `uvicorn` with no AWS needed. |
+| API | Python 3.13 on ARM64, FastAPI, as a single Lambda ("Lambdalith") | Uses an ASGI-to-Lambda adapter (e.g. Mangum). Runs locally with `uvicorn` with no AWS needed. |
 | API front door | API Gateway HTTP API | Cheap; built-in JWT authorizer validates Cognito tokens before Lambda runs. CloudFront routes `/api/*` here, so the app uses a single domain and needs no CORS. |
 | Database | RDS PostgreSQL, `db.t4g.micro`, single-AZ | Relational fit for members, invites, opportunities, and interests. Postgres full-text search for keywords plus `pg_trgm` trigram indexes for partial and fuzzy name/company matching handles directory search at 10k users with no separate search service. |
 | ORM / migrations | SQLAlchemy 2.x + Alembic | Migrations run as a deploy step. |
@@ -509,3 +509,4 @@ docs/        Design doc, ADRs, runbooks
 | 35 | Toolchain: uv workspace, pnpm, mise for version pinning, just as task runner | Fast and reproducible; one pinned toolchain shared by local and CI | 2026-12-18 |
 | 36 | Squash-merge only, Conventional Commit PR titles, `main` ruleset kept as code | Readable linear history; branch protection is reviewable and reproducible | 2026-12-18 |
 | 37 | PRs add fewer than 1,000 lines of non-test code (target < 500), enforced in CI | Small PRs are easier to review and safer to deploy; tests are excluded so the limit never discourages testing | 2026-12-18 |
+| 38 | Lambdas run on ARM64 (Graviton) | About 20% cheaper per GB-second than x86, with similar or better performance; dependencies need ARM wheels, and a missing one fails the package build in CI | 2026-12-22 |
