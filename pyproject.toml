@@ -42,20 +42,22 @@ select = [
 "**/tests/**" = ["S101"]   # assert is how pytest works
 
 [tool.ruff.lint.isort]
-known-first-party = ["gtrn"]
+known-first-party = ["gtrn", "gtrn_infra"]
 
 # ---------------------------------------------------------------- mypy
 [tool.mypy]
 python_version = "3.13"
 strict = true
 warn_unreachable = true
-files = ["backend/src", "backend/tests", "scripts"]
-mypy_path = "backend/src"
+files = ["backend/src", "backend/tests", "infra", "scripts"]
+mypy_path = "backend/src:infra"
+exclude = ["/cdk\\.out/", "/dist/"]
 explicit_package_bases = true
 
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
-testpaths = ["backend/tests", "scripts/tests"]
+testpaths = ["backend/tests", "infra/tests", "scripts/tests"]
+pythonpath = ["infra"]
 addopts = ["--strict-markers", "--strict-config", "-ra"]
 xfail_strict = true
 filterwarnings = [

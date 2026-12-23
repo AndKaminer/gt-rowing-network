@@ -7,7 +7,7 @@ A private, invite-only career network for the Georgia Tech rowing community. See
 ```
 backend/     FastAPI app, Lambda handlers, models, migrations, tests (Python, uv)
 frontend/    React + TypeScript SPA (Vite, pnpm)
-infra/       AWS CDK app (Python), not scaffolded yet
+infra/       AWS CDK app (Python)
 docs/        Design doc, ADRs, runbooks
 .github/     CI workflows, PR template, Dependabot, branch ruleset
 ```
