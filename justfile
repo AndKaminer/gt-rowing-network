@@ -13,7 +13,7 @@ setup:
     uv run pre-commit install
 
 # Run every check CI runs
-check: backend-lint backend-test frontend-lint frontend-test frontend-build audit
+check: backend-lint backend-test frontend-lint frontend-test frontend-build infra-synth audit
 
 # ---------------------------------------------------------------- backend
 
@@ -53,6 +53,21 @@ frontend-build:
 frontend-fix:
     cd frontend && pnpm lint --fix
     cd frontend && pnpm format
+
+# ---------------------------------------------------------------- infra
+
+# Build the Lambda package (Linux ARM64) into backend/dist/lambda
+lambda-package:
+    rm -rf backend/dist/lambda
+    uv export --package gtrn --no-dev --no-emit-workspace --frozen --quiet \
+        | uv pip install --quiet --target backend/dist/lambda --only-binary :all: \
+            --python-platform aarch64-manylinux2014 --python-version 3.13 -r /dev/stdin
+    cp -r backend/src/gtrn backend/dist/lambda/
+    find backend/dist/lambda -name __pycache__ -prune -exec rm -rf {} +
+
+# Synthesize the CloudFormation templates and run cdk-nag; needs no AWS credentials
+infra-synth env="dev": lambda-package
+    cd infra && cdk synth --quiet -c env={{env}}
 
 # ---------------------------------------------------------------- PR standards
 

@@ -395,7 +395,7 @@ infra/       Python CDK app (stacks: network, data, auth, migrate, app, web, mon
 docs/        Design doc, ADRs, runbooks
 .github/     CI/CD workflows, PR template, Dependabot, branch ruleset
 ```
-- **Toolchain:** `mise.toml` pins Python, Node, uv, pnpm, and just, locally and in CI. Python is a **uv workspace** (one lockfile; `backend` now, `infra` later); the frontend uses **pnpm**. A root `justfile` holds every task, and CI calls the same recipes, so `just check` locally matches CI.
+- **Toolchain:** `mise.toml` pins Python, Node, uv, pnpm, and just, locally and in CI. Python is a **uv workspace** (one lockfile; members `backend` and `infra`); the frontend uses **pnpm**. A root `justfile` holds every task, and CI calls the same recipes, so `just check` locally matches CI.
 
 ### 11.3 CI (GitHub Actions, on every PR)
 - **Backend:**

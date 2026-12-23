@@ -44,6 +44,7 @@ Run `just` with no arguments to list all tasks.
 |---|---|
 | Backend | `ruff check`, `ruff format --check`, `mypy --strict`, `pytest` with coverage |
 | Frontend | `eslint` (strict type-checked, zero warnings), `prettier --check`, `tsc`, `vitest`, production build |
+| Infrastructure | `cdk synth` with cdk-nag, for dev and prod |
 | Security | `pip-audit`, `pnpm audit --prod` (also weekly), gitleaks, Dependabot |
 | Repo | pre-commit hygiene hooks, `actionlint` for workflows, PR size (< 1,000 added non-test lines) |
 
